@@ -3,6 +3,7 @@ package sync
 import (
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"os"
 	"os/exec"
@@ -15,7 +16,8 @@ import (
 	"github.com/mostafah/fsync"
 )
 
-const SECONDS_IN_AN_HOUR = 60 * 60
+const SECONDS_IN_9_HOURS = 9 * 60 * 60
+const SECONDS_IN_8_HOURS = 8 * 60 * 60
 const BYTES_IN_MEGABYTE = 1000 * 1000
 
 type QueueOptions struct {
@@ -191,11 +193,14 @@ func (s MacOSNativeCpUsingFilesizeAndBirthTime) fileIsSameHeuristic(src string, 
 	}
 
 	if srcStat.Birthtimespec.Sec != destStat.Birthtimespec.Sec {
-		if srcStat.Birthtimespec.Sec+SECONDS_IN_AN_HOUR == destStat.Birthtimespec.Sec || srcStat.Birthtimespec.Sec == destStat.Birthtimespec.Sec+SECONDS_IN_AN_HOUR {
+		if math.Abs(float64(srcStat.Birthtimespec.Sec-destStat.Birthtimespec.Sec+SECONDS_IN_9_HOURS)) < 5 ||
+			math.Abs(float64(srcStat.Birthtimespec.Sec-destStat.Birthtimespec.Sec-SECONDS_IN_9_HOURS)) < 5 ||
+			math.Abs(float64(srcStat.Birthtimespec.Sec-destStat.Birthtimespec.Sec+SECONDS_IN_8_HOURS)) < 5 ||
+			math.Abs(float64(srcStat.Birthtimespec.Sec-destStat.Birthtimespec.Sec-SECONDS_IN_8_HOURS)) < 5 {
 			// https://github.com/lgarron/sd-card-backup/issues/3
 			fmt.Printf(" 🕐")
 			if !(daylightSavingsMessageShown) {
-				fmt.Printf("\n↪️ birth time differs by exactly one hour, assuming this is due to Daylight Savings and treating as the same: %d src vs. %d dest", srcStat.Birthtimespec.Sec, destStat.Birthtimespec.Sec)
+				fmt.Printf("\n↪️ birth time differs by exactly (or almost exactly) a time zone offset. Treating as the same: %d src vs. %d dest", srcStat.Birthtimespec.Sec, destStat.Birthtimespec.Sec)
 				fmt.Printf("\n  ↪️ (This message will not be shown again during this run, and only a `🕐` icon will be shown after the corresponding file instead.)")
 				daylightSavingsMessageShown = true
 			}
