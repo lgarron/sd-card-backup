@@ -38,3 +38,8 @@ Place a file at `~/.config/sd-card-backup/config.json` like this:
 | Source      | `/Volumes/NIXIE/PRIVATE/M4ROOT/CLIP/C0026.MP4`             |
 | ----------- | ---------------------------------------------------------- |
 | Destination | `/backup/path/Videos/2018/2018-02-09/NIXIE/CLIP/C0026.MP4` |
+
+If a camera reuses a filename and the existing backup has a different size or
+birth time, the new file gets a numbered name such as `IMG_8868 (2).CR2`.
+Later runs check numbered copies even if an earlier copy has been moved.
+The existing one-hour daylight saving time allowance still applies.
